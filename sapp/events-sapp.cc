@@ -185,6 +185,29 @@ static const char* keycode_to_str(sapp_keycode k) {
     }
 }
 
+static const char* codepoint_to_utf8(uint32_t c, char* dst) {
+    if (c < 0x80) {
+        dst[0] = (char)c;
+        dst[1] = 0;
+    } else if (c < 0x800) {
+        dst[0] = (char)(0xC0 | (c >> 6));
+        dst[1] = (char)(0x80 | (c & 0x3F));
+        dst[2] = 0;
+    } else if (c < 0x10000) {
+        dst[0] = (char)(0xE0 | (c >> 12));
+        dst[1] = (char)(0x80 | ((c >> 6) & 0x3F));
+        dst[2] = (char)(0x80 | (c & 0x3F));
+        dst[3] = 0;
+    } else {
+        dst[0] = (char)(0xF0 | (c >> 18));
+        dst[1] = (char)(0x80 | ((c >> 12) & 0x3F));
+        dst[2] = (char)(0x80 | ((c >> 6) & 0x3F));
+        dst[3] = (char)(0x80 | (c & 0x3F));
+        dst[4] = 0;
+    }
+    return dst;
+}
+
 static const char* button_to_str(sapp_mousebutton btn) {
     switch (btn) {
         case SAPP_MOUSEBUTTON_INVALID:  return "INVALID";
@@ -374,10 +397,12 @@ static void frame(void) {
     if (ImGui::Begin("Event Inspector", nullptr, ImGuiWindowFlags_NoResize|ImGuiWindowFlags_NoCollapse)) {
         ImGui::Checkbox("Keycode => Unicode: ", &state.keycode_to_unicode);
         if (state.keycode_to_unicode) {
-            ImGui::SameLine();
             const sapp_keycode keycode = state.last_keycode;
             const uint32_t unicode = sapp_keycode_to_unicode(keycode);
-            ImGui::Text("SAPP_KEYCODE_%s => UNICODE: %04x (ASCII char: %c)", keycode_to_str(keycode), unicode, unicode);
+            char utf8_buf[5];
+            ImGui::Text("    SAPP_KEYCODE_%s => UNICODE: 0x%03X (UTF-8: %s)",
+                keycode_to_str(keycode), unicode,
+                codepoint_to_utf8(unicode, utf8_buf));
         }
         ImGui::Checkbox("Cursor hotkeys", &state.cursor_hotkeys);
         if (state.cursor_hotkeys) {
