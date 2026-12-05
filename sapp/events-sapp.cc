@@ -20,9 +20,7 @@ struct item_t {
 
 struct state_t {
     item_t items[_SAPP_EVENTTYPE_NUM];
-    bool keycode_to_unicode;
     bool cursor_hotkeys;
-    sapp_keycode last_keycode;
     sg_pass_action pass_action;
 };
 static state_t state;
@@ -232,25 +230,10 @@ static void init(void) {
     state.pass_action.colors[0].clear_value = { 0.0f, 0.5f, 0.7f, 1.0f };
 }
 
-static bool is_key_event(sapp_event_type t) {
-    switch (t) {
-        case SAPP_EVENTTYPE_KEY_DOWN:
-        case SAPP_EVENTTYPE_KEY_UP:
-            return true;
-        default:
-            return false;
-    }
-}
-
 static void event(const sapp_event* e) {
     assert((e->type >= 0) && (e->type < _SAPP_EVENTTYPE_NUM));
     state.items[e->type].event = *e;
     simgui_handle_event(e);
-
-    // keep track of key codes
-    if (is_key_event(e->type)) {
-        state.last_keycode = e->key_code;
-    }
 
     // special case: show/hide/lock/unlock mouse cursor on hotkeys
     if (state.cursor_hotkeys) {
@@ -345,8 +328,9 @@ static void draw_event_info_panel(sapp_event_type type, float width, float heigh
         }
     }
     if (is_key_or_char_event(type)) {
+        char utf8_buf[5];
         ImGui::Text("key code:     %s", keycode_to_str(ev.key_code));
-        ImGui::Text("char code:    0x%05X", ev.char_code);
+        ImGui::Text("char code:    0x%04X (%s)", ev.char_code, codepoint_to_utf8(ev.char_code, utf8_buf));
         ImGui::Text("key repeat:   %s", ev.key_repeat ? "true":"false");
     }
     if (is_mouse_or_drop_event(type)) {
@@ -395,15 +379,6 @@ static void frame(void) {
     ImGui::SetNextWindowPos(ImVec2(pad, pad), ImGuiCond_Always);
     ImGui::SetNextWindowSize(padded_size, ImGuiCond_Always);
     if (ImGui::Begin("Event Inspector", nullptr, ImGuiWindowFlags_NoResize|ImGuiWindowFlags_NoCollapse)) {
-        ImGui::Checkbox("Keycode => Unicode: ", &state.keycode_to_unicode);
-        if (state.keycode_to_unicode) {
-            const sapp_keycode keycode = state.last_keycode;
-            const uint32_t unicode = sapp_keycode_to_unicode(keycode);
-            char utf8_buf[5];
-            ImGui::Text("    SAPP_KEYCODE_%s => UNICODE: 0x%03X (UTF-8: %s)",
-                keycode_to_str(keycode), unicode,
-                codepoint_to_utf8(unicode, utf8_buf));
-        }
         ImGui::Checkbox("Cursor hotkeys", &state.cursor_hotkeys);
         if (state.cursor_hotkeys) {
             ImGui::Text("    Press SPACE key to show/hide the mouse cursor (current status: %s)!", sapp_mouse_shown() ? "SHOWN":"HIDDEN");
