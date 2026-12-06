@@ -14,6 +14,17 @@
 
 static const int max_dropped_files = 4;
 
+struct item_t {
+    sapp_event event = { };
+};
+
+struct state_t {
+    item_t items[_SAPP_EVENTTYPE_NUM];
+    bool cursor_hotkeys;
+    sg_pass_action pass_action;
+};
+static state_t state;
+
 static const char* eventtype_to_str(sapp_event_type t) {
     switch (t) {
         case SAPP_EVENTTYPE_INVALID: return "INVALID";
@@ -172,6 +183,29 @@ static const char* keycode_to_str(sapp_keycode k) {
     }
 }
 
+static const char* codepoint_to_utf8(uint32_t c, char* dst) {
+    if (c < 0x80) {
+        dst[0] = (char)c;
+        dst[1] = 0;
+    } else if (c < 0x800) {
+        dst[0] = (char)(0xC0 | (c >> 6));
+        dst[1] = (char)(0x80 | (c & 0x3F));
+        dst[2] = 0;
+    } else if (c < 0x10000) {
+        dst[0] = (char)(0xE0 | (c >> 12));
+        dst[1] = (char)(0x80 | ((c >> 6) & 0x3F));
+        dst[2] = (char)(0x80 | (c & 0x3F));
+        dst[3] = 0;
+    } else {
+        dst[0] = (char)(0xF0 | (c >> 18));
+        dst[1] = (char)(0x80 | ((c >> 12) & 0x3F));
+        dst[2] = (char)(0x80 | ((c >> 6) & 0x3F));
+        dst[3] = (char)(0x80 | (c & 0x3F));
+        dst[4] = 0;
+    }
+    return dst;
+}
+
 static const char* button_to_str(sapp_mousebutton btn) {
     switch (btn) {
         case SAPP_MOUSEBUTTON_INVALID:  return "INVALID";
@@ -181,16 +215,6 @@ static const char* button_to_str(sapp_mousebutton btn) {
         default:                        return "???";
     }
 }
-
-struct item_t {
-    sapp_event event = { };
-};
-
-struct state_t {
-    item_t items[_SAPP_EVENTTYPE_NUM];
-    sg_pass_action pass_action;
-};
-static state_t state;
 
 static void init(void) {
     sg_desc desc = { };
@@ -211,22 +235,24 @@ static void event(const sapp_event* e) {
     state.items[e->type].event = *e;
     simgui_handle_event(e);
 
-    // special case: show/hide mouse cursor when pressing SPACE
-    if ((e->type == SAPP_EVENTTYPE_KEY_DOWN) && !e->key_repeat) {
-        switch (e->key_code) {
-            case SAPP_KEYCODE_SPACE:
-                sapp_show_mouse(!sapp_mouse_shown());
-                break;
-            case SAPP_KEYCODE_M:
-                sapp_lock_mouse(!sapp_mouse_locked());
-                break;
-            default:
-                break;
+    // special case: show/hide/lock/unlock mouse cursor on hotkeys
+    if (state.cursor_hotkeys) {
+        if ((e->type == SAPP_EVENTTYPE_KEY_DOWN) && !e->key_repeat) {
+            switch (e->key_code) {
+                case SAPP_KEYCODE_SPACE:
+                    sapp_show_mouse(!sapp_mouse_shown());
+                    break;
+                case SAPP_KEYCODE_M:
+                    sapp_lock_mouse(!sapp_mouse_locked());
+                    break;
+                default:
+                    break;
+            }
         }
     }
 }
 
-static bool is_key_event(sapp_event_type t) {
+static bool is_key_or_char_event(sapp_event_type t) {
     switch (t) {
         case SAPP_EVENTTYPE_KEY_DOWN:
         case SAPP_EVENTTYPE_KEY_UP:
@@ -301,9 +327,10 @@ static void draw_event_info_panel(sapp_event_type type, float width, float heigh
             ImGui::SameLine(); ImGui::Text("MMB");
         }
     }
-    if (is_key_event(type)) {
+    if (is_key_or_char_event(type)) {
+        char utf8_buf[5];
         ImGui::Text("key code:     %s", keycode_to_str(ev.key_code));
-        ImGui::Text("char code:    0x%05X", ev.char_code);
+        ImGui::Text("char code:    0x%04X (%s)", ev.char_code, codepoint_to_utf8(ev.char_code, utf8_buf));
         ImGui::Text("key repeat:   %s", ev.key_repeat ? "true":"false");
     }
     if (is_mouse_or_drop_event(type)) {
@@ -352,8 +379,11 @@ static void frame(void) {
     ImGui::SetNextWindowPos(ImVec2(pad, pad), ImGuiCond_Always);
     ImGui::SetNextWindowSize(padded_size, ImGuiCond_Always);
     if (ImGui::Begin("Event Inspector", nullptr, ImGuiWindowFlags_NoResize|ImGuiWindowFlags_NoCollapse)) {
-        ImGui::Text("Press SPACE key to show/hide the mouse cursor (current status: %s)!", sapp_mouse_shown() ? "SHOWN":"HIDDEN");
-        ImGui::Text("Press M key to lock/unlock the mouse cursor (current status: %s)!", sapp_mouse_locked() ? "LOCKED":"UNLOCKED");
+        ImGui::Checkbox("Cursor hotkeys", &state.cursor_hotkeys);
+        if (state.cursor_hotkeys) {
+            ImGui::Text("    Press SPACE key to show/hide the mouse cursor (current status: %s)!", sapp_mouse_shown() ? "SHOWN":"HIDDEN");
+            ImGui::Text("    Press M key to lock/unlock the mouse cursor (current status: %s)!", sapp_mouse_locked() ? "LOCKED":"UNLOCKED");
+        }
         ImGui::Text("dropped files (%d/%d):", sapp_get_num_dropped_files(), max_dropped_files);
         for (int i = 0; i < sapp_get_num_dropped_files(); i++) {
             #if defined(__EMSCRIPTEN__)
