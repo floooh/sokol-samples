@@ -41,7 +41,7 @@ static struct {
     sg_buffer ibuf;
     sg_pipeline pip;
     sg_sampler smp;
-    sg_pass_action pass_action;     // just keep this default-initialized, which clears to gray
+    sg_pass_action pass_action;
     struct {
         sdtx_context text_context;
         sg_view tex_view;
@@ -71,6 +71,14 @@ static void init(void) {
         .logger.func = slog_func,
     });
     _dbgui_setup();
+
+    // set clear color to grey
+    state.pass_action = (sg_pass_action){
+        .colors[0] = {
+            .load_action = SG_LOADACTION_CLEAR,
+            .clear_value = { 0.5f, 0.5f, 0.5f, 1.0f },
+        },
+    };
 
     // setup sokol-debugtext using all builtin fonts
     sdtx_setup(&(sdtx_desc_t){

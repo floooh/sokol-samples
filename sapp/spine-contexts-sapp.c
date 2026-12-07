@@ -170,7 +170,13 @@ static void frame(void) {
     sg_end_pass();
 
     _dbgui_update();
-    sg_begin_pass(&(sg_pass){ .swapchain = sglue_swapchain() });
+    sg_begin_pass(&(sg_pass){
+        .action.colors[0] = {
+            .load_action = SG_LOADACTION_CLEAR,
+            .clear_value = { 0.5f, 0.5f, 0.5f, 1.0f },
+        },
+        .swapchain = sglue_swapchain(),
+    });
     sgl_draw();
     _dbgui_draw();
     sg_end_pass();

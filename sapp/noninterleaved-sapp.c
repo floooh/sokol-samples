@@ -28,6 +28,14 @@ static void init(void) {
     });
     _dbgui_setup();
 
+    // set clear color to grey
+    state.pass_action = (sg_pass_action){
+        .colors[0] = {
+            .load_action = SG_LOADACTION_CLEAR,
+            .clear_value = { 0.5f, 0.5f, 0.5f, 1.0f },
+        },
+    };
+
     // cube vertex buffer
     float vertices[] = {
         // positions

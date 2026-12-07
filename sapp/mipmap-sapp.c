@@ -152,7 +152,13 @@ static void frame(void) {
         .views[VIEW_tex] = state.tex_view,
     };
     _dbgui_update();
-    sg_begin_pass(&(sg_pass){ .swapchain = sglue_swapchain() });
+    sg_begin_pass(&(sg_pass){
+        .action.colors[0] = {
+            .load_action = SG_LOADACTION_CLEAR,
+            .clear_value = { 0.5f, 0.5f, 0.5f, 1.0f },
+        },
+        .swapchain = sglue_swapchain(),
+    });
     sg_apply_pipeline(state.pip);
     for (int i = 0; i < 12; i++) {
         const float x = ((float)(i & 3) - 1.5f) * 2.0f;
