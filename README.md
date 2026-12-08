@@ -182,6 +182,35 @@ sokol: link => /Users/floh/projects/sokol
 The sokol-samples project will now use the linked sokol repository instead
 of the local imported version in the `.fibs/imports` subdirectory.
 
+## Building with the experimental skcc shader compiler
+
+[skcc](https://github.com/floooh/skcc) is an experimental alternative to
+sokol-shdc. It is built from source, so first build and install it once
+for the host platform:
+
+```sh
+./fibs skcc install
+```
+
+...then select skcc as shader compiler and reconfigure the project:
+
+```sh
+./fibs set shdc skcc
+./fibs build
+```
+
+This only affects the sokol-app samples (the `sapp-*` build configs).
+
+After `./fibs update` brings in a new skcc version, run
+`./fibs skcc install` again (fibs prints a warning when the installed
+skcc is outdated).
+
+To switch back to sokol-shdc:
+
+```sh
+./fibs unset shdc
+./fibs config
+```
 
 ## How to build without a build system
 

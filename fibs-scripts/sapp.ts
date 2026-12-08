@@ -1,8 +1,9 @@
 import type { Builder, TargetBuilder, TargetJob } from 'jsr:@floooh/fibs@^1';
 import { hasCompute, copy, embed, shdc } from './common.ts';
 
-export function addSokolAppSamples(b: Builder) {
-    samples.forEach((s) => addSample(b, s));
+// shaderJob: 'sokolshdc' or 'sokolskcc' (same job args)
+export function addSokolAppSamples(b: Builder, shaderJob: string) {
+    samples.forEach((s) => addSample(b, s, shaderJob));
 }
 
 export const samples: SampleOptions[] = [
@@ -256,7 +257,9 @@ export type SampleOptions = {
     filter?: (b: Builder) => boolean;
 };
 
-function addSample(b: Builder, { name, ext, ui, sokol, shd, deps, jobs, filter }: SampleOptions) {
+function addSample(b: Builder, { name, ext, ui, sokol, shd, deps, jobs, filter }: SampleOptions, shaderJob: string) {
+    // shdc() jobs use 'sokolshdc', replace it with the selected shader job
+    const withShaderJob = (j: TargetJob): TargetJob => (j.job === 'sokolshdc') ? { ...j, job: shaderJob } : j;
     if (filter && !filter(b)) {
         return;
     }
@@ -279,10 +282,10 @@ function addSample(b: Builder, { name, ext, ui, sokol, shd, deps, jobs, filter }
         }
         if (shd) {
             t.addSource(`${name}-sapp.glsl`);
-            t.addJob(shdc({ name }));
+            t.addJob(withShaderJob(shdc({ name })));
         }
         if (jobs) {
-            jobs.forEach((j) => t.addJob(j));
+            jobs.forEach((j) => t.addJob(withShaderJob(j)));
         }
     };
     b.addTarget(`${name}-sapp`, 'windowed-exe', (t) => cmn(t));

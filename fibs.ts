@@ -9,10 +9,23 @@ import { addGlfwSamples } from './fibs-scripts/glfw.ts';
 import { addMetalSamples } from './fibs-scripts/metal.ts';
 import { addEmscriptenSamples } from './fibs-scripts/emscripten.ts';
 
+// setting 'shdc' selects the shader compiler for the sapp samples:
+// - 'sokol-shdc' (default): prebuilt sokol-shdc
+// - 'skcc': experimental skcc, built from source (run './fibs skcc install' once)
+const SHDC_VALUES = ['sokol-shdc', 'skcc'];
+
 export function configure(c: Configurer) {
     addConfigs(c);
     addImports(c);
     addWebPageCommand(c);
+    c.addSetting({
+        name: 'shdc',
+        default: 'sokol-shdc',
+        validate: (_p, value) => ({
+            valid: SHDC_VALUES.includes(value),
+            hint: `must be one of: ${SHDC_VALUES.join(', ')}`,
+        }),
+    });
 }
 
 export function build(b: Builder) {
@@ -24,7 +37,8 @@ export function build(b: Builder) {
     addLibs(b);
     const cfg = b.activeConfig();
     if (cfg.options.sappSamples) {
-        addSokolAppSamples(b);
+        const shaderJob = (b.setting('shdc').value === 'skcc') ? 'sokolskcc' : 'sokolshdc';
+        addSokolAppSamples(b, shaderJob);
     } else if (cfg.options.d3d11Samples) {
         addD3d11Samples(b);
     } else if (cfg.options.glfwSamples) {

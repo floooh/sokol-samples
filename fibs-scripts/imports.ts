@@ -16,6 +16,7 @@ export function addImports(c: Configurer) {
             'embedfiles.ts',
             'sokolshdc.ts',
             'vscode.ts',
+            'sokolskcc.ts',
         ],
     });
     c.addImport({
