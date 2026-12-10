@@ -16,8 +16,13 @@ export function addImports(c: Configurer) {
             'embedfiles.ts',
             'sokolshdc.ts',
             'vscode.ts',
-            'sokolskcc.ts',
         ],
+    });
+    // experimental skcc shader compiler: 'fibs skcc install' and the job 'sokolskcc'
+    c.addImport({
+        name: 'skcc',
+        url: 'https://github.com/floooh/skcc',
+        files: ['fibs-skcc-tool.ts'],
     });
     c.addImport({
         name: 'libs',
