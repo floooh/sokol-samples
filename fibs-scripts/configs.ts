@@ -1,3 +1,4 @@
+// LLM maintained
 import { type Configurer, type ConfigDesc, conf, util } from 'jsr:@floooh/fibs@^1';
 
 const ANDROID_ABI = 'arm64-v8a';
@@ -19,6 +20,17 @@ function addSappConfigs(c: Configurer) {
     const wgpu = { sappSamples: true, backend: 'wgpu' };
     const metal = { sappSamples: true, backend: 'metal' };
     const gles = { sappSamples: true, backend: 'gles3' };
+
+    // native WebGPU configs need the Dawn SDK (see fibs-libs/wgpu-dawn.ts)
+    const dawn = {
+        validate: () => {
+            if (!util.dirExists(`${c.sdkDir()}/dawn`)) {
+                return { valid: false, hints: [`Dawn SDK not installed (run './fibs dawn install')`] };
+            } else {
+                return { valid: true, hints: [] };
+            }
+        },
+    };
 
     // override default configs
     c.addConfig({ ...cfg('win-msvc-release'), options: d3d11 });
@@ -50,12 +62,12 @@ function addSappConfigs(c: Configurer) {
     c.addConfig({ ...cfg('win-msvc-release'), name: 'sapp-vk-win-vscode-release', opener: 'vscode', options: vk });
 
     // windows + webgpu
-    c.addConfig({ ...cfg('win-msvc-debug'), name: 'sapp-wgpu-win-msvc-debug', options: wgpu });
-    c.addConfig({ ...cfg('win-msvc-release'), name: 'sapp-wgpu-win-msvc-release', options: wgpu });
-    c.addConfig({ ...cfg('win-msvc-debug'), name: 'sapp-wgpu-win-vstudio-debug', opener: 'vstudio', options: wgpu });
-    c.addConfig({ ...cfg('win-msvc-release'), name: 'sapp-wgpu-win-vstudio-release', opener: 'vstudio', options: wgpu });
-    c.addConfig({ ...cfg('win-msvc-debug'), name: 'sapp-wgpu-win-vscode-debug', opener: 'vscode', options: wgpu });
-    c.addConfig({ ...cfg('win-msvc-release'), name: 'sapp-wgpu-win-vscode-release', opener: 'vscode', options: wgpu });
+    c.addConfig({ ...cfg('win-msvc-debug'), name: 'sapp-wgpu-win-msvc-debug', ...dawn, options: wgpu });
+    c.addConfig({ ...cfg('win-msvc-release'), name: 'sapp-wgpu-win-msvc-release', ...dawn, options: wgpu });
+    c.addConfig({ ...cfg('win-msvc-debug'), name: 'sapp-wgpu-win-vstudio-debug', opener: 'vstudio', ...dawn, options: wgpu });
+    c.addConfig({ ...cfg('win-msvc-release'), name: 'sapp-wgpu-win-vstudio-release', opener: 'vstudio', ...dawn, options: wgpu });
+    c.addConfig({ ...cfg('win-msvc-debug'), name: 'sapp-wgpu-win-vscode-debug', opener: 'vscode', ...dawn, options: wgpu });
+    c.addConfig({ ...cfg('win-msvc-release'), name: 'sapp-wgpu-win-vscode-release', opener: 'vscode', ...dawn, options: wgpu });
 
     // macos + metal
     c.addConfig({ ...cfg('macos-make-release'), name: 'sapp-metal-macos-make-release', options: metal });
@@ -78,14 +90,14 @@ function addSappConfigs(c: Configurer) {
     c.addConfig({ ...cfg('macos-ninja-debug'), name: 'sapp-gl-macos-xcode-debug', generator: 'xcode', opener: 'xcode', options: gl });
 
     // macos + wgpu
-    c.addConfig({ ...cfg('macos-make-release'), name: 'sapp-wgpu-macos-make-release', options: wgpu });
-    c.addConfig({ ...cfg('macos-make-debug'), name: 'sapp-wgpu-macos-make-debug', options: wgpu });
-    c.addConfig({ ...cfg('macos-ninja-release'), name: 'sapp-wgpu-macos-ninja-release', options: wgpu });
-    c.addConfig({ ...cfg('macos-ninja-debug'), name: 'sapp-wgpu-macos-ninja-debug', options: wgpu });
-    c.addConfig({ ...cfg('macos-ninja-release'), name: 'sapp-wgpu-macos-vscode-release', opener: 'vscode', options: wgpu });
-    c.addConfig({ ...cfg('macos-ninja-debug'), name: 'sapp-wgpu-macos-vscode-debug', opener: 'vscode', options: wgpu });
-    c.addConfig({ ...cfg('macos-ninja-release'), name: 'sapp-wgpu-macos-xcode-release', generator: 'xcode', opener: 'xcode', options: wgpu });
-    c.addConfig({ ...cfg('macos-ninja-debug'), name: 'sapp-wgpu-macos-xcode-debug', generator: 'xcode', opener: 'xcode', options: wgpu });
+    c.addConfig({ ...cfg('macos-make-release'), name: 'sapp-wgpu-macos-make-release', ...dawn, options: wgpu });
+    c.addConfig({ ...cfg('macos-make-debug'), name: 'sapp-wgpu-macos-make-debug', ...dawn, options: wgpu });
+    c.addConfig({ ...cfg('macos-ninja-release'), name: 'sapp-wgpu-macos-ninja-release', ...dawn, options: wgpu });
+    c.addConfig({ ...cfg('macos-ninja-debug'), name: 'sapp-wgpu-macos-ninja-debug', ...dawn, options: wgpu });
+    c.addConfig({ ...cfg('macos-ninja-release'), name: 'sapp-wgpu-macos-vscode-release', opener: 'vscode', ...dawn, options: wgpu });
+    c.addConfig({ ...cfg('macos-ninja-debug'), name: 'sapp-wgpu-macos-vscode-debug', opener: 'vscode', ...dawn, options: wgpu });
+    c.addConfig({ ...cfg('macos-ninja-release'), name: 'sapp-wgpu-macos-xcode-release', generator: 'xcode', opener: 'xcode', ...dawn, options: wgpu });
+    c.addConfig({ ...cfg('macos-ninja-debug'), name: 'sapp-wgpu-macos-xcode-debug', generator: 'xcode', opener: 'xcode', ...dawn, options: wgpu });
 
     // linux + gl
     c.addConfig({ ...cfg('linux-make-release'), name: 'sapp-gl-linux-make-release', options: gl });
@@ -120,12 +132,12 @@ function addSappConfigs(c: Configurer) {
     c.addConfig({ ...cfg('linux-ninja-debug'), name: 'sapp-vk-linux-vscode-debug', opener: 'vscode', options: vk });
 
     // linux + webgpu
-    c.addConfig({ ...cfg('linux-make-release'), name: 'sapp-wgpu-linux-make-release', options: wgpu });
-    c.addConfig({ ...cfg('linux-make-debug'), name: 'sapp-wgpu-linux-make-debug', options: wgpu });
-    c.addConfig({ ...cfg('linux-ninja-release'), name: 'sapp-wgpu-linux-ninja-release', options: wgpu });
-    c.addConfig({ ...cfg('linux-ninja-debug'), name: 'sapp-wgpu-linux-ninja-debug', options: wgpu });
-    c.addConfig({ ...cfg('linux-ninja-release'), name: 'sapp-wgpu-linux-vscode-release', opener: 'vscode', options: wgpu });
-    c.addConfig({ ...cfg('linux-ninja-debug'), name: 'sapp-wgpu-linux-vscode-debug', opener: 'vscode', options: wgpu });
+    c.addConfig({ ...cfg('linux-make-release'), name: 'sapp-wgpu-linux-make-release', ...dawn, options: wgpu });
+    c.addConfig({ ...cfg('linux-make-debug'), name: 'sapp-wgpu-linux-make-debug', ...dawn, options: wgpu });
+    c.addConfig({ ...cfg('linux-ninja-release'), name: 'sapp-wgpu-linux-ninja-release', ...dawn, options: wgpu });
+    c.addConfig({ ...cfg('linux-ninja-debug'), name: 'sapp-wgpu-linux-ninja-debug', ...dawn, options: wgpu });
+    c.addConfig({ ...cfg('linux-ninja-release'), name: 'sapp-wgpu-linux-vscode-release', opener: 'vscode', ...dawn, options: wgpu });
+    c.addConfig({ ...cfg('linux-ninja-debug'), name: 'sapp-wgpu-linux-vscode-debug', opener: 'vscode', ...dawn, options: wgpu });
 
     // ios + metal
     c.addConfig({

@@ -1,3 +1,4 @@
+// LLM maintained
 import { type Configurer, type Project, log } from 'jsr:@floooh/fibs@^1';
 
 export function addImports(c: Configurer) {
@@ -36,6 +37,7 @@ export function addImports(c: Configurer) {
             'nuklear.ts',
             'glfw3.ts',
             'box3d.ts',
+            'wgpu-dawn.ts',
         ],
     });
     c.addImport({
