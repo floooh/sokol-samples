@@ -29,7 +29,8 @@ static float _gesture_dist(float x0, float y0, float x1, float y1) {
 
 static gesture_result_t gesture_handle_event(gesture_t* g, const sapp_event* ev) {
     assert(g && ev);
-    gesture_result_t res = { .scale = 1.0f };
+    gesture_result_t res = {0};
+    res.scale = 1.0f;
     // touch cancelled or not a touch event?
     if (ev->type == SAPP_EVENTTYPE_TOUCHES_CANCELLED) {
         g->num = 0;
