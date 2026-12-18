@@ -6,6 +6,7 @@
 #include <string.h>
 #include <math.h>
 #include <assert.h>
+#include "gesture.h"
 
 #define CAMERA_DEFAULT_MIN_DIST (2.0f)
 #define CAMERA_DEFAULT_MAX_DIST (30.0f)
@@ -50,6 +51,7 @@ typedef struct {
     mat44_t view;
     mat44_t proj;
     mat44_t view_proj;
+    gesture_t gesture;
 } camera_t;
 
 static float _cam_def(float val, float def) {
@@ -86,11 +88,17 @@ static void cam_orbit(camera_t* cam, float dx, float dy) {
     cam->latitude = vm_clamp(cam->latitude + dy, cam->min_lat, cam->max_lat);
 }
 
-/* feed zoom (mouse wheel) input */
+// feed zoom (mouse wheel) input
 static void cam_zoom(camera_t* cam, float d) {
     assert(cam);
     // scale delta by current distance so apparent size change is roughly linear
     cam->distance = vm_clamp(cam->distance + d * cam->distance * 0.1f, cam->min_dist, cam->max_dist);
+}
+
+// feed zoom-scale (coming from the pinch gesture), s > 1 moves camera closer
+static void cam_zoom_scale(camera_t* cam, float s) {
+    assert(cam && (s > 0.0f));
+    cam->distance = vm_clamp(cam->distance / s, cam->min_dist, cam->max_dist);
 }
 
 static vec3_t _cam_euclidean(float latitude, float longitude) {
@@ -133,6 +141,19 @@ static void cam_handle_event(camera_t* cam, const sapp_event* ev) {
                 cam_orbit(cam, ev->mouse_dx * 0.25f, ev->mouse_dy * 0.25f);
             }
             break;
+        case SAPP_EVENTTYPE_TOUCHES_BEGAN:
+        case SAPP_EVENTTYPE_TOUCHES_MOVED:
+        case SAPP_EVENTTYPE_TOUCHES_ENDED:
+        case SAPP_EVENTTYPE_TOUCHES_CANCELLED: {
+            const gesture_result_t res = gesture_handle_event(&cam->gesture, ev);
+            if (res.drag) {
+                const float s = 0.25f / sapp_dpi_scale();
+                cam_orbit(cam, res.dx * s, res.dy * s);
+            }
+            if (res.pinch) {
+                cam_zoom_scale(cam, res.scale);
+            }
+        } break;
         default:
             break;
     }
