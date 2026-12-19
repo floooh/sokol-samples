@@ -77,6 +77,7 @@ export const samples: SampleOptions[] = [
     { name: 'imgui-images', deps: ['imgui'] },
     { name: 'imgui-perf', deps: ['imgui'] },
     { name: 'events', ext: 'cc', deps: ['imgui'] },
+    { name: 'filedialog', deps: ['imgui' ] },
     { name: 'pixelformats', shd: true, deps: ['imgui'] },
     {
         name: 'texview',

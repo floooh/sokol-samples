@@ -814,6 +814,14 @@ samples:
     webgl: true
     webgpu: true
 
+  - name: filedialog
+    description: Load and save a text file with the platform's file dialogs.
+    tags: [sokol_filedialog, file-dialog, file-loading, file-saving, imgui]
+    source: filedialog-sapp.c
+    ui: false
+    webgl: true
+    webgpu: true
+
   - name: fontstash
     description: Render TrueType text with fontstash.
     tags: [text, fonts, sokol_fontstash, stb_truetype, sokol_fetch, high-dpi]
