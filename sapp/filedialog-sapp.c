@@ -1,11 +1,7 @@
 //------------------------------------------------------------------------------
 //  filedialog-sapp.c
 //
-//  Simple sokol_filedialog.h example. Mainly useful as example for how
-//  to deal with Safari shenanigans (on Safari, the file picker must be opened
-//  from within a 'short-lived event handler' - Chrome and Firefox are more
-//  flexible and use an 'activation window' of a few seconds after an input
-//  event.
+//  Simple sokol_filedialog.h example.
 //------------------------------------------------------------------------------
 #include "sokol_app.h"
 #include "sokol_gfx.h"
@@ -18,19 +14,20 @@
 #include "sokol_imgui.h"
 #include <stdarg.h>
 #include <stdio.h>  // snprintf
+#include <string.h> // strlen
 
 #define MAX_TEXT_SIZE (1024 * 1024)
 
 static struct {
     struct {
-        bool load_hovered;
-        bool save_as_hovered;
-        bool save_hovered;
         char status_msg[256];
         uint32_t status_counter;
     } ui;
     char text_buffer[MAX_TEXT_SIZE];
 } state;
+
+static void ui_save(bool quick_save);
+static void ui_load(void);
 
 static void init(void) {
     sg_setup(&(sg_desc){
@@ -68,18 +65,17 @@ static void frame(void) {
         ImGuiWindowFlags_NoSavedSettings |
         ImGuiWindowFlags_NoBringToFrontOnFocus;
     if (igBegin("main", 0, win_flags)) {
-        // NOTE: due to Safari limitations, don't kick off the filedialog
-        // actions right in the Button handler code, instead only set a
-        // hovered flag and do the actual action in the sokol-app event-handler
-        // callback (which runs directly inside the web event handler callbacks)
-        igButton("Save As...");
-        state.ui.save_as_hovered = igIsItemHovered(ImGuiHoveredFlags_None);
+        if (igButton("Save As...")) {
+            ui_save(false);
+        }
         igSameLine();
-        igButton("Save");
-        state.ui.save_hovered = igIsItemHovered(ImGuiHoveredFlags_None);
+        if (igButton("Save")) {
+            ui_save(true);
+        }
         igSameLine();
-        igButton("Load...");
-        state.ui.load_hovered = igIsItemHovered(ImGuiHoveredFlags_None);
+        if (igButton("Load...")) {
+            ui_load();
+        }
         igText(
             "\nNOTE: the standard load/save hotkeys are not implemented or 'overloaded' in this sample.\n"
             "E.g. when running in browser, those hotkeys activate the browser's load/save feature!\n "
@@ -116,13 +112,13 @@ static const char* err_to_str(sfdlg_error_t err) {
         case SFDLG_ERROR_NONE: return "no error"; break;
         case SFDLG_ERROR_CANCELLED: return "dialog was cancelled"; break;
         case SFDLG_ERROR_NOT_SUPPORTED: return "no file dialog support on this platform"; break;
-        case SFDLG_ERROR_NO_USER_ACTIVATION: return "[web] not called inside activation period (Chrome/Firefox), or within event handler (Safari)"; break;
+        case SFDLG_ERROR_NO_USER_ACTIVATION: return "[web] not called inside activation period"; break;
         case SFDLG_ERROR_DIALOG_FAILED: return "general failure (see log output)"; break;
         case SFDLG_ERROR_PATH_TOO_LONG: return "filesystem path too long (> SFDLG_MAX_PATH_LENGTH)"; break;
         case SFDLG_ERROR_FILE_NOT_FOUND: return "the selected file does not exist"; break;
         case SFDLG_ERROR_READ_FAILED: return "could not read file (no access, not a regular file, read error, ...)"; break;
         case SFDLG_ERROR_WRITE_FAILED: return "could not create or write file"; break;
-        case SFDLG_ERROR_FILE_TOO_BIG: return "file too big (> size_t or .max_file_size)"; break;
+        case SFDLG_ERROR_FILE_TOO_BIG: return "file too big (> size_t or .max_file)"; break;
         default: return "FIXME: unknown sfdlg_error_t value";
     }
 }
@@ -164,13 +160,16 @@ static void load_cb(const sfdlg_load_response_t* response) {
 // save actions, instead this will simply do a 'download'
 static void ui_save(bool quick_save) {
     bool res = sfdlg_save(&(sfdlg_save_desc_t){
-        .parent_window = sapp_get_platform_window_handle(),
+        .parent_window = sapp_get_platform_window(),
         .title = "Save Text...",
         .quick_save = quick_save,
         .default_name = "filedialog-sapp.txt",
         .callback = save_cb,
         // save without trailing zero
-        .data = { .ptr = state.text_buffer, strlen(state.text_buffer) },
+        .data = {
+            .ptr = state.text_buffer,
+            .size = strlen(state.text_buffer),
+        },
     });
     if (!res) {
         ui_log("[error] sokol-filedialog still busy");
@@ -179,7 +178,7 @@ static void ui_save(bool quick_save) {
 
 static void ui_load(void) {
     bool res = sfdlg_load(&(sfdlg_load_desc_t){
-        .parent_window = sapp_get_platform_window_handle(),
+        .parent_window = sapp_get_platform_window(),
         .title = "Load Text...",
         .max_size = sizeof(state.text_buffer) - 1,
         .callback = load_cb,
@@ -191,18 +190,6 @@ static void ui_load(void) {
 
 static void input(const sapp_event* ev) {
     simgui_handle_event(ev);
-
-    // deferred handlng of the Save/Load buttons, this is required
-    // for Safari only
-    if (ev->type == SAPP_EVENTTYPE_MOUSE_UP) {
-        if (state.ui.save_as_hovered) {
-            ui_save(false);
-        } else if (state.ui.save_hovered) {
-            ui_save(true);
-        } else if (state.ui.load_hovered) {
-            ui_load();
-        }
-    }
 }
 
 static void cleanup(void) {
