@@ -19,10 +19,8 @@
 #define MAX_TEXT_SIZE (1024 * 1024)
 
 static struct {
-    struct {
-        char status_msg[256];
-        uint32_t status_counter;
-    } ui;
+    char log_msg[256];
+    uint32_t log_count;
     char text_buffer[MAX_TEXT_SIZE];
 } state;
 
@@ -54,8 +52,7 @@ static void frame(void) {
         .delta_time = sapp_frame_duration(),
     });
 
-    // a simple Dear ImGui window with Save As..., Save... and Load...
-    // buttons, and a text input field
+    // a simple Dear ImGui window with Save As..., Save... and Load... buttons, and a text input field
     const ImGuiViewport* vp = igGetMainViewport();
     igSetNextWindowPos(vp->WorkPos, ImGuiCond_Always);
     igSetNextWindowSize(vp->WorkSize, ImGuiCond_Always);
@@ -84,9 +81,9 @@ static void frame(void) {
         const ImGuiInputTextFlags text_flags = ImGuiInputTextFlags_None;
         igInputTextMultilineEx("##text", state.text_buffer, sizeof(state.text_buffer),
             (ImVec2){-FLT_MIN, -igGetTextLineHeightWithSpacing() }, text_flags, 0, 0);
-        if (state.ui.status_counter > 0) {
+        if (state.log_count > 0) {
             igPushStyleColor(ImGuiCol_Text, 0xFF00FFFF);
-            igText("%d: %s", (int)state.ui.status_counter, state.ui.status_msg);
+            igText("%d: %s", (int)state.log_count, state.log_msg);
             igPopStyleColor();
         }
     }
@@ -102,9 +99,9 @@ static void frame(void) {
 static void ui_log(const char* fmt, ...) {
     va_list args;
     va_start(args, fmt);
-    vsnprintf(state.ui.status_msg, sizeof(state.ui.status_msg), fmt, args);
+    vsnprintf(state.log_msg, sizeof(state.log_msg), fmt, args);
     va_end(args);
-    state.ui.status_counter += 1;
+    state.log_count += 1;
 }
 
 static const char* err_to_str(sfdlg_error_t err) {
@@ -154,10 +151,8 @@ static void load_cb(const sfdlg_load_response_t* response) {
     }
 }
 
-// kick off the save action, quick_save=true saves to the
-// last selected path
-// NOTE: Firefox and Safari don't have a file dialog for
-// save actions, instead this will simply do a 'download'
+// kick off the save action, quick_save=true saves to the last selected path
+// NOTE: Firefox and Safari don't have a file dialog for save actions, instead this will simply do a 'download'
 static void ui_save(bool quick_save) {
     bool res = sfdlg_save(&(sfdlg_save_desc_t){
         .parent_window = sapp_get_platform_window(),
@@ -172,7 +167,7 @@ static void ui_save(bool quick_save) {
         },
     });
     if (!res) {
-        ui_log("[error] sokol-filedialog still busy");
+        ui_log("[error] sokol-filedialog is busy");
     }
 }
 
@@ -184,7 +179,7 @@ static void ui_load(void) {
         .callback = load_cb,
     });
     if (!res) {
-        ui_log("[error] sokol-filedialog still busy");
+        ui_log("[error] sokol-filedialog is busy");
     }
 }
 
