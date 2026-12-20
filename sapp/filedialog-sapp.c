@@ -91,7 +91,7 @@ static void frame(void) {
             "E.g. when running in browser, those hotkeys activate the browser's load/save feature!\n "
         );
         // text edit field in its own child
-        const float w = igGetContentRegionAvail().x * 0.667;
+        const float w = igGetContentRegionAvail().x * 0.667f;
         const float h = -igGetTextLineHeightWithSpacing();
         igBeginChild("##edit", (ImVec2){w, h}, ImGuiChildFlags_ResizeX, ImGuiWindowFlags_None);
         igInputTextMultilineEx("##text", state.text_buffer, sizeof(state.text_buffer),
@@ -222,7 +222,7 @@ static void ui_save(bool quick_save) {
             .ptr = state.text_buffer,
             .size = strlen(state.text_buffer),
         },
-        .user_data = (void*)0xABADCAFE,
+        .user_data = (void*)(uintptr_t)0xABADCAFE,
     });
     if (!res) {
         ui_log("[error] sokol-filedialog is busy");
@@ -237,7 +237,7 @@ static void ui_load(void) {
         .title = "Load Text...",
         .max_size = sizeof(state.text_buffer) - 1,
         .callback = load_cb,
-        .user_data = (void*)0xDEADBEEF,
+        .user_data = (void*)(uintptr_t)0xDEADBEEF,
     });
     if (!res) {
         ui_log("[error] sokol-filedialog is busy");
