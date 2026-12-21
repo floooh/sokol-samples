@@ -254,6 +254,7 @@ static void init(void) {
         .max_requests = 64,
         .num_channels = SFETCH_NUM_CHANNELS,
         .num_lanes = SFETCH_NUM_LANES,
+        .android.asset_manager = sapp_android_get_asset_manager(),
         .logger.func = slog_func,
     });
 

@@ -88,6 +88,7 @@ static void init(void) {
     });
     _dbgui_setup();
     sfetch_setup(&(sfetch_desc_t){
+        .android.asset_manager = sapp_android_get_asset_manager(),
         .logger.func = slog_func,
     });
 

@@ -148,6 +148,7 @@ static void init(void) {
     sfdesc.max_requests = 3;
     sfdesc.num_channels = 1;
     sfdesc.num_lanes = 3;
+    sfdesc.android.asset_manager = sapp_android_get_asset_manager();
     sfdesc.logger.func = slog_func;
     sfetch_setup(&sfdesc);
 

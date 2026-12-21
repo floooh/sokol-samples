@@ -66,6 +66,7 @@ static void init(void) {
     sfetch_setup(&(sfetch_desc_t){
         .num_channels = 1,
         .num_lanes = 1,
+        .android.asset_manager = sapp_android_get_asset_manager(),
         .logger.func = slog_func,
     });
 

@@ -137,6 +137,9 @@ static void init(void) {
         .max_requests = 2,
         .num_channels = 2,
         .num_lanes = 1,
+        .android = {
+            .asset_manager = sapp_android_get_asset_manager(),
+        },
         .allocator = {
             .alloc_fn = smemtrack_alloc,
             .free_fn = smemtrack_free,
@@ -331,7 +334,7 @@ static void frame(void) {
     {
         sdtx_canvas(w * 0.5f, h * 0.5f);
         sdtx_origin(1, 1);
-        sdtx_puts("PRESS 'SPACE' TO RESTART!\n\n");
+        sdtx_puts("PRESS 'SPACE' OR TOUCH TO RESTART!\n\n");
         sdtx_puts("Sokol Header Allocations:\n\n");
         sdtx_printf("  Num:  %d\n", smemtrack_info().num_allocs);
         sdtx_printf("  Size: %d bytes\n\n", smemtrack_info().num_bytes);
@@ -412,6 +415,9 @@ static void input(const sapp_event* ev) {
         if (ev->key_code == SAPP_KEYCODE_SPACE) {
             state.reset = true;
         }
+    }
+    if (ev->type == SAPP_EVENTTYPE_TOUCHES_ENDED) {
+        state.reset = true;
     }
 }
 
