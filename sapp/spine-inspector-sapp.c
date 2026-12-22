@@ -173,6 +173,7 @@ static void init(void) {
         .max_requests = 3,
         .num_channels = 2,
         .num_lanes = 1,
+        .android.asset_manager = sapp_android_get_asset_manager(),
         .logger.func = slog_func,
     });
     // setup sokol-spine with default attributes

@@ -171,6 +171,7 @@ static void init(void) {
         .max_requests = 1,
         .num_channels = 1,
         .num_lanes = 1,
+        .android.asset_manager = sapp_android_get_asset_manager(),
         .logger.func = slog_func,
     });
 

@@ -128,6 +128,7 @@ static void init(void) {
         .num_channels = 1,
         .num_lanes = 3,
         .max_requests = 3,
+        .android.asset_manager = sapp_android_get_asset_manager(),
         .logger.func = slog_func,
     });
     sgimgui_setup(&(sgimgui_desc_t){0});
