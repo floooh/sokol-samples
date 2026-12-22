@@ -274,6 +274,7 @@ static void frame(void) {
             .views[VIEW_tex] = state.image.tex_view,
             .samplers[SMP_smp] = state.image.smp,
         });
+        sg_apply_blend_color(state.blend_color);
         sg_apply_uniforms(UB_img_vs_params, &SG_RANGE(img_vs_params));
         sg_apply_uniforms(UB_img_fs_params, &SG_RANGE(img_fs_params));
         sg_draw(0, 4, 1);
@@ -399,9 +400,7 @@ static bool draw_ui(void) {
                 pip_dirty = true;
             }
             igSeparatorText("Input Colors");
-            if (igColorEdit4("Blend Color", &state.blend_color.r, ImGuiColorEditFlags_AlphaBar)) {
-                pip_dirty = true;
-            }
+            igColorEdit4("Blend Color", &state.blend_color.r, ImGuiColorEditFlags_AlphaBar);
             igColorEdit4("Src1 Color", &state.src1_color.r, ImGuiColorEditFlags_AlphaBar);
             igSeparatorText("Validation");
             if (0 == state.ui.msg) {
