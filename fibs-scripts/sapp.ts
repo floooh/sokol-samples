@@ -32,6 +32,7 @@ export const samples: SampleOptions[] = [
     { name: 'compositemode', ui: 'cc', shd: true },
     { name: 'shadows', ui: 'cc', shd: true },
     { name: 'shadows-depthtex', ui: 'cc', shd: true },
+    { name: 'stencilref', ui: 'cc', shd: true },
     { name: 'instancing', ui: 'cc', shd: true },
     { name: 'staging', ui: 'cc', shd: true },
     { name: 'image-copy', ui: 'cc', shd: true },

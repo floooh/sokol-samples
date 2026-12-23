@@ -292,6 +292,15 @@ samples:
     webgl: true
     webgpu: true
 
+  - name: stencilref
+    description: Show a different room through each cube face with a dynamic stencil reference value.
+    tags: [stencil-buffer, stencil-ref, dynamic-state, sokol_shape, interactive]
+    source: stencilref-sapp.c
+    shader: stencilref-sapp.glsl
+    ui: true
+    webgl: true
+    webgpu: true
+
   - name: instancing
     description: Draw many particles with hardware instancing.
     tags: [instancing, particles, dynamic-buffer, write-buffer-transient]
@@ -428,7 +437,7 @@ samples:
 
   - name: blend-playground
     description: Play with blend state settings in an interactive UI.
-    tags: [blend-state, blend-factors, blend-op, interactive, imgui, sokol_fetch]
+    tags: [blend-state, blend-factors, blend-op, dynamic-state, interactive, imgui, sokol_fetch]
     source: blend-playground-sapp.c
     shader: blend-playground-sapp.glsl
     ui: false
