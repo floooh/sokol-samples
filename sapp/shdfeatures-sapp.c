@@ -699,7 +699,7 @@ static void draw_ui(void) {
                 igSliderFloatEx("Latitude", &state.light.latitude, -85.0f, 85.0f, "%.1f", ImGuiSliderFlags_None);
                 igSliderFloatEx("Longitude", &state.light.longitude, 0.0f, 360.0f, "%.1f", ImGuiSliderFlags_None);
                 igSliderFloatEx("Intensity", &state.light.intensity, 0.0f, 10.0f, "%.1f", ImGuiSliderFlags_None);
-                igColorEdit3("Color", &state.light.color.x, ImGuiColorEditFlags_None);
+                igColorEdit3("Color", (float*)&state.light.color, ImGuiColorEditFlags_None);
                 igPopID();
             }
             igSeparator();
@@ -709,8 +709,8 @@ static void draw_ui(void) {
             if (state.material.enabled) {
                 igPushID("material");
                 igSeparator();
-                igColorEdit3("Diffuse", &state.material.diffuse.x, ImGuiColorEditFlags_None);
-                igColorEdit3("Specular", &state.material.specular.x, ImGuiColorEditFlags_None);
+                igColorEdit3("Diffuse", (float*)&state.material.diffuse, ImGuiColorEditFlags_None);
+                igColorEdit3("Specular", (float*)&state.material.specular, ImGuiColorEditFlags_None);
                 igSliderFloatEx("Spec Pwr", &state.material.spec_power, 1.0f, 64.0f, "%.1f", ImGuiSliderFlags_None);
                 igPopID();
             }

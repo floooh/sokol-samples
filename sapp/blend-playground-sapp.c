@@ -359,7 +359,7 @@ static bool draw_ui(void) {
         } else {
             igSeparatorText("Camera");
             igSliderFloat("Zoom", &state.ctrl.scale, MIN_SCALE, MAX_SCALE);
-            igSliderFloat2("Pan", &state.ctrl.offset.x, -sapp_widthf() * 0.5f, sapp_width() * 0.5f);
+            igSliderFloat2("Pan", (float*)&state.ctrl.offset, -sapp_widthf() * 0.5f, sapp_width() * 0.5f);
             if (igButton("Reset")) {
                 state.ctrl.scale = 1.0f;
                 state.ctrl.offset = vec2(0.0f, 0.0f);
@@ -400,8 +400,8 @@ static bool draw_ui(void) {
                 pip_dirty = true;
             }
             igSeparatorText("Input Colors");
-            igColorEdit4("Blend Color", &state.blend_color.r, ImGuiColorEditFlags_AlphaBar);
-            igColorEdit4("Src1 Color", &state.src1_color.r, ImGuiColorEditFlags_AlphaBar);
+            igColorEdit4("Blend Color", (float*)&state.blend_color, ImGuiColorEditFlags_AlphaBar);
+            igColorEdit4("Src1 Color", (float*)&state.src1_color, ImGuiColorEditFlags_AlphaBar);
             igSeparatorText("Validation");
             if (0 == state.ui.msg) {
                 igText("All ok.");
