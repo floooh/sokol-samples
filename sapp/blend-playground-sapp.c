@@ -274,6 +274,7 @@ static void frame(void) {
             .views[VIEW_tex] = state.image.tex_view,
             .samplers[SMP_smp] = state.image.smp,
         });
+        sg_apply_blend_color(state.blend_color);
         sg_apply_uniforms(UB_img_vs_params, &SG_RANGE(img_vs_params));
         sg_apply_uniforms(UB_img_fs_params, &SG_RANGE(img_fs_params));
         sg_draw(0, 4, 1);
@@ -358,7 +359,7 @@ static bool draw_ui(void) {
         } else {
             igSeparatorText("Camera");
             igSliderFloat("Zoom", &state.ctrl.scale, MIN_SCALE, MAX_SCALE);
-            igSliderFloat2("Pan", &state.ctrl.offset.x, -sapp_widthf() * 0.5f, sapp_width() * 0.5f);
+            igSliderFloat2("Pan", (float*)&state.ctrl.offset, -sapp_widthf() * 0.5f, sapp_width() * 0.5f);
             if (igButton("Reset")) {
                 state.ctrl.scale = 1.0f;
                 state.ctrl.offset = vec2(0.0f, 0.0f);
@@ -399,10 +400,8 @@ static bool draw_ui(void) {
                 pip_dirty = true;
             }
             igSeparatorText("Input Colors");
-            if (igColorEdit4("Blend Color", &state.blend_color.r, ImGuiColorEditFlags_AlphaBar)) {
-                pip_dirty = true;
-            }
-            igColorEdit4("Src1 Color", &state.src1_color.r, ImGuiColorEditFlags_AlphaBar);
+            igColorEdit4("Blend Color", (float*)&state.blend_color, ImGuiColorEditFlags_AlphaBar);
+            igColorEdit4("Src1 Color", (float*)&state.src1_color, ImGuiColorEditFlags_AlphaBar);
             igSeparatorText("Validation");
             if (0 == state.ui.msg) {
                 igText("All ok.");

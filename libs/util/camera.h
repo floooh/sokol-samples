@@ -119,6 +119,12 @@ static void cam_update(camera_t* cam, int fb_width, int fb_height) {
     cam->view_proj = vm_mul(cam->view, cam->proj);
 }
 
+/* true while the user controls the camera via mouse or touch */
+static bool cam_orbiting(const camera_t* cam) {
+    assert(cam);
+    return sapp_mouse_locked() || (cam->gesture.num > 0);
+}
+
 /* handle sokol-app input events */
 static void cam_handle_event(camera_t* cam, const sapp_event* ev) {
     assert(cam);
